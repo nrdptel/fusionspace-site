@@ -94,8 +94,12 @@
 <section class="section" id="accuracy" aria-labelledby="accuracy-title">
   <div class="intro">
     <h2 id="accuracy-title">Checked against 60 real flights</h2>
-    <p>On 60 logged flights of fliers' own designs, flown in each day's weather, HPR Sim's apogee came within 10% on 31. On average it read 8.0% high. It read low on 15, by at most 20%.</p>
-    <p>I write down every gap I know of, with its issue, and the command line warns you when your flight comes near one. Before you rely on a number, read <a href="https://hpr.fusionspace.co/trusting-a-simulation.html">how far to trust a simulation</a>, or every check on <a href="https://hpr.fusionspace.co/accuracy.html">the accuracy page</a>.</p>
+    <p>On 60 logged flights of fliers' own designs, flown in each day's weather, HPR Sim's apogee came within 10% on 31. On average it read 8.0% high. Its average miss, high or low, was 12.1%, against a target of 5%. It read low on 15, by at most 20%.</p>
+    <p>OpenRocket flew the same 60 in the same weather. It read 6.7% high on average, with an average miss of 11.3%. The two land within 5% of each other on 59 of the 60, so most of the miss comes from something both share.</p>
+    <p>I set 23 of the 60 aside, and no later choice of model has used them. On those 23, HPR Sim's average miss was 16.3% and OpenRocket's 15.0%. On the other 37, both averaged under 10%. All 60 were seen before the split, so neither group is a blind test.</p>
+    <p>HPR Sim gives each apogee a 50% and a 90% range. On these flights the 90% range held the logged apogee on 50 of the 60. That's 83%, which 60 flights can't tell apart from 90%. The 50% range held it on 18, where a 50% range should hold about 30. When a range missed, the logged apogee was usually below all of it, so HPR Sim had read high.</p>
+    <p>On 12 public flights, the average miss was 8.8%. Three came within 5%, and 7 read low, by as much as 29%.</p>
+    <p>I write down every gap I know of, with its issue. When your flight meets one of the 153 that could make a number look too good, the command line warns you. Before you rely on a number, read <a href="https://hpr.fusionspace.co/trusting-a-simulation.html">how far to trust a simulation</a>, or every check on <a href="https://hpr.fusionspace.co/accuracy.html">the accuracy page</a>.</p>
   </div>
   <figure class="trust-fig">
     <div class="hist-plot" role="img" aria-label="How far HPR Sim's apogee missed on 60 logged flights, in steps of 5%. 31 were within 10% either way; the misses averaged 8.0% high; the low misses stopped at 20%."><svg class="fs-chart hist" viewBox="0 0 860 340" width="860" height="340" aria-hidden="true" focusable="false">
