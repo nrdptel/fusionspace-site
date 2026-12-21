@@ -134,8 +134,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .road > .now .v { color: var(--fs-ink); }
 .road b { font: 600 1.125rem/1.5rem var(--fs-font-text); }
 .road span.d { font: var(--fs-type-small); color: var(--fs-ink-muted); max-width: 26em; }
-@media (min-width: 900px) {
-  .road { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+@media (min-width: 1080px) {
+  .road { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
   .road > li { padding: 28px 8px 0 0; }
   .road > li::before { left: 0; right: -24px; top: 5px; bottom: auto; width: auto; height: 2px; }
   .road > li::after { top: 0; }
@@ -172,7 +172,7 @@ body > .fs-page { padding-bottom: 0; }
 /* --- links under a release, and a product's address */
 .links { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font: var(--fs-type-small); }
 .links a { display: inline-block; padding-block: 2px; }
-@media (min-width: 900px) { .road .links { flex-direction: column; gap: 2px; } }
+@media (min-width: 1080px) { .road .links { flex-direction: column; gap: 2px; } }
 .road .more { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 4px; font: var(--fs-type-small); color: var(--fs-ink-muted); }
 .road .more b { font: inherit; font-weight: 600; color: var(--fs-ink); }
 
