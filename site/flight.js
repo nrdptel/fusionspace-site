@@ -159,9 +159,12 @@ ${labels.map(lab).join("")}
   }
 
   /* ------------------------------------------------------------------ the 60-flight check */
-  // Misses in steps of 5%, from -35% to +35%; the end steps hold every flight past 30%.
-  const HIST = [[-35, 0], [-30, 0], [-25, 0], [-20, 1], [-15, 4], [-10, 6], [-5, 4], [0, 10], [5, 12], [10, 10], [15, 2], [20, 5], [25, 4], [30, 2]];
-  const MEAN = 7.76;
+  // Misses in steps of 5%, from -35% to +35%; the end steps hold every flight past 30%. The bins and the mean are
+  // HPR Sim 0.2.0's, from validation/reports/fixture-flights.json: the set of every flight compared, its hpr row.
+  const HIST = [[-35, 0], [-30, 0], [-25, 0], [-20, 1], [-15, 4], [-10, 6], [-5, 4], [0, 8], [5, 13], [10, 11], [15, 2], [20, 5], [25, 4], [30, 2]];
+  const MEAN = 8.01;
+  // The tallest bar stands three quarters of the way up, so its count stays clear of the average's label.
+  const CMAX = Math.ceil((Math.max(...HIST.map(([, c]) => c)) * 4) / 3);
   const hf = document.querySelector(".hist-plot");
   if (hf) {
     const drawHist = (above = false) => {
@@ -169,7 +172,7 @@ ${labels.map(lab).join("")}
       const narrow = W < 520;
       const ml = 30, mr = 6, mb = 52, mt = above ? 58 : 34;   // the band's label gets a line above the band when it can't fit inside
       const H = Math.round(Math.max(250, Math.min(340, W * 0.4)));
-      const pw = W - ml - mr, ph = H - mt - mb, lo = -35, hi = 35, cmax = 16;
+      const pw = W - ml - mr, ph = H - mt - mb, lo = -35, hi = 35, cmax = CMAX;
       const X = (v) => ml + ((v - lo) / (hi - lo)) * pw;
       const Y = (c) => mt + ph - (c / cmax) * ph;
       const xt = narrow ? [-30, -10, 10, 30] : [-30, -20, -10, 0, 10, 20, 30];
@@ -183,13 +186,13 @@ ${labels.map(lab).join("")}
         : `<line class="mean" x1="${mx}" x2="${mx}" y1="${mt + 2}" y2="${Y(0)}"/>`;
       hf.innerHTML = `<svg class="fs-chart hist" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">
 <rect class="within" x="${X(-10)}" y="${mt - 26}" width="${X(10) - X(-10)}" height="${ph + 26}"/>
-<text class="t-ink band-label" x="${X(-10) + 8}" y="${mt - 9}">32 within 10%</text>
+<text class="t-ink band-label" x="${X(-10) + 8}" y="${mt - 9}">31 within 10%</text>
 ${[0, 5, 10].map((c) => `<line class="grid" x1="${ml}" x2="${ml + pw}" y1="${Y(c)}" y2="${Y(c)}"/><text x="${ml - 8}" y="${Y(c) + 4.5}" text-anchor="end">${c}</text>`).join("")}
 ${HIST.filter(([, c]) => c).map(([b, c]) => `<rect class="bar${b >= -10 && b < 10 ? " in" : ""}" x="${X(b) + gap / 2}" y="${Y(c)}" width="${X(b + 5) - X(b) - gap}" height="${Y(0) - Y(c)}"/>`).join("")}
 <line class="axis" x1="${ml}" x2="${ml + pw}" y1="${Y(0)}" y2="${Y(0)}"/>
 ${meanLine}
 ${HIST.filter(([, c]) => c).map(([b, c]) => `<text class="t-ink${b >= -10 && b < 10 ? " in" : ""}" x="${X(b + 2.5)}" y="${Y(c) - 6}" text-anchor="middle">${c}</text>`).join("")}
-<text class="t-mean" x="${meanRight ? mx + 6 : mx - 6}" y="${mt + 12}" text-anchor="${meanRight ? "start" : "end"}">average +7.8%</text>
+<text class="t-mean" x="${meanRight ? mx + 6 : mx - 6}" y="${mt + 12}" text-anchor="${meanRight ? "start" : "end"}">average +8.0%</text>
 ${xt.map((v) => `<text x="${X(v)}" y="${Y(0) + 20}" text-anchor="middle">${sign(v)}</text>`).join("")}
 <text x="${ml}" y="${Y(0) + 42}">read low</text><text x="${ml + pw}" y="${Y(0) + 42}" text-anchor="end">read high</text>
 </svg>`;
