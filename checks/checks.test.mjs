@@ -39,7 +39,7 @@ test("each canary fails exactly the way it is built to, and the clean one passes
 
 test("every detector has a canary", () => {
   const kinds = new Set(pages.flatMap((name) => [...expected(name)]));
-  for (const kind of ["page", "box", "edge", "spill", "overlap", "covered", "shape", "pseudo", "font", "console", "claim", "origin"]) {
+  for (const kind of ["page", "box", "edge", "spill", "overlap", "covered", "shape", "pseudo", "font", "console", "claim", "origin", "notice"]) {
     assert.ok(kinds.has(kind), `no canary expects ${kind}`);
   }
 });
@@ -104,4 +104,15 @@ test("each sentence of the claims canary is reported on its own", async () => {
   } finally {
     await server.close();
   }
+});
+
+test("the notice script's table was read within the last year", () => {
+  // site/notice.js is a copy of theme/awareness.js in nrdptel/fusionspace-eridanus, whose table
+  // each row of was read on its organizer's page; a year after the oldest reading the script shows
+  // nothing, and this test fails, until a fresh copy comes over (ADR-275 §5 there).
+  const script = readFileSync(fileURLToPath(new URL("../site/notice.js", import.meta.url)), "utf8");
+  const stale = script.match(/var STALE_AFTER = '(\d{4}-\d{2}-\d{2})';/);
+  assert.ok(stale, "site/notice.js names no STALE_AFTER day");
+  const today = new Date().toISOString().slice(0, 10);
+  assert.ok(today <= stale[1], `site/notice.js went stale after ${stale[1]}: copy theme/awareness.js over again`);
 });

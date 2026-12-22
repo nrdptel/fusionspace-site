@@ -13,6 +13,7 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 export const ROOT = resolve(here, "..");
 const MEASURE = readFileSync(join(here, "measure.js"), "utf8");
 const CLAIMS = readFileSync(join(here, "claims.js"), "utf8");
+const NOTICE = readFileSync(join(here, "notice.js"), "utf8");
 
 /**
  * Every width from 320 to 1,920 px, 40 px apart (41 widths), and both sides of each breakpoint
@@ -148,9 +149,51 @@ async function layout(page, url, width, theme) {
   await page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
   const problems = await page.evaluate(MEASURE);
   for (const error of page.errors) problems.push({ kind: "console", what: "the browser", detail: error });
+  problems.push(...(await notices(page)));
   // Leave nothing behind for the next layout (a chosen theme is kept in storage).
   await page.evaluate("(() => { try { localStorage.clear(); } catch (e) {} return true; })()");
   return problems;
+}
+
+/**
+ * The notice strip (ADR-275 in nrdptel/fusionspace-eridanus; the product system's web.md, Page
+ * anatomy) on a day in each month of this year, the day whose banner is longest, on a page whose
+ * notice script (`window.FSNotice`) is there: each drawn as the script draws it, then laid out and
+ * measured, with notice.js's own reading. Each problem names its day. What the page showed at
+ * load is put back.
+ */
+async function notices(page) {
+  const days = await page.evaluate(`(() => {
+    const api = window.FSNotice;
+    if (!api || typeof api.pick !== "function" || typeof api.show !== "function") return [];
+    const year = new Date().getFullYear();
+    const days = [];
+    for (let month = 0; month < 12; month++) {
+      let best = null;
+      for (let day = 1; day <= 31; day++) {
+        const date = new Date(year, month, day, 12);
+        if (date.getMonth() !== month) break;
+        const banner = api.pick(date).banner;
+        const length = banner ? banner.row.banner.length : -1;
+        if (!best || length > best.length) best = { day: [year, month, day], length };
+      }
+      days.push(best.day);
+    }
+    return days;
+  })()`);
+  const found = [];
+  for (const [year, month, day] of days) {
+    const name = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    await page.evaluate(`(() => { window.FSNotice.show(new Date(${year}, ${month}, ${day}, 12)); return true; })()`);
+    await page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
+    for (const problem of [...(await page.evaluate(MEASURE)), ...(await page.evaluate(NOTICE))]) {
+      found.push({ ...problem, what: `${problem.what} on ${name}` });
+    }
+  }
+  if (days.length) {
+    await page.evaluate(`(() => { window.FSNotice.show(new Date()); return true; })()`);
+  }
+  return found;
 }
 
 /**

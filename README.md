@@ -28,6 +28,7 @@ the host serves.
 | `site/fusionspace.css` | The design system's stylesheet, copied unchanged (Apache-2.0) |
 | `site/fonts.css`, `site/fonts/` | Archivo (with its wide cut for headings) and Cascadia Mono, self-hosted (SIL OFL) |
 | `site/theme.js` | The theme switch: Auto, Light, Dark, Field |
+| `site/notice.js` | The notice strip under the header and the line at the footer's end, picked in the reader's browser by date: an exact copy of `theme/awareness.js` from [the HPR repository](https://github.com/nrdptel/fusionspace-eridanus/blob/main/theme/awareness.js), whose table names each notice's organizer and when it was read ([ADR-275](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0275-the-2026-10-14-awareness-and-care.md)). Copy it over when that file changes; a year after its oldest row was read it shows nothing, and the checks fail, until it's copied again |
 | `site/sw.js` | Removes the service worker the previous site installed |
 | `site/_headers`, `site/_redirects` | Response headers (a strict content security policy) and redirects from the previous site's pages, for Cloudflare Pages |
 | `.github/workflows/ci.yml` | The checks, and the deploy to Cloudflare Pages once they pass on `main` |
